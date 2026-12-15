@@ -1,0 +1,67 @@
+name: Release
+
+# Runs when the site repository's Publish news workflow sends a "release" event with a version, once the news page of
+# that version is live. It adds the version to CHANGELOG.md and creates the release. By hand: Actions -> Release ->
+# Run workflow with the version (for example 26.11.7).
+on:
+  repository_dispatch:
+    types: [release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, YY.M.N
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.event.client_payload.version || inputs.version }}
+      SITE: https://mavox-labs.com/ferrum
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the version
+        run: |
+          echo "$VERSION" | grep -Eq '^[0-9]{2}\.[0-9]{1,2}\.[0-9]+$' \
+            || { echo "'$VERSION' is not a YY.M.N version"; exit 1; }
+
+      - name: Wait for the news page
+        run: |
+          URL="$SITE/ru/news/ferrum-${VERSION//./-}"
+          for _ in $(seq 1 20); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL")" = 200 ] && exit 0
+            sleep 15
+          done
+          echo "$URL does not answer 200: publish the news first"; exit 1
+
+      - name: Update the changelog
+        run: |
+          grep -q "^## v$VERSION " CHANGELOG.md && exit 0
+          ENTRY=$(printf '## v%s — %s\n\n[Что нового](%s/ru/news/ferrum-%s)\n\n' "$VERSION" "$(date -u +%F)" "$SITE" "${VERSION//./-}")
+          {
+            head -n 2 CHANGELOG.md
+            printf '%s\n' "$ENTRY"
+            if [ -n "$(tail -n +3 CHANGELOG.md)" ]; then printf '\n'; tail -n +3 CHANGELOG.md; fi
+          } > "$RUNNER_TEMP/changelog.md"
+          mv "$RUNNER_TEMP/changelog.md" CHANGELOG.md
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit -m "docs: v$VERSION"
+          git push origin HEAD:main
+
+      - name: Create the release
+        run: |
+          gh release view "v$VERSION" >/dev/null 2>&1 && exit 0
+          gh release create "v$VERSION" --title "v$VERSION" --target "$(git rev-parse HEAD)" --latest --notes "Что нового: $SITE/ru/news/ferrum-${VERSION//./-}
+
+          Скачать: $SITE/ru/
+          Проверка на VirusTotal: $SITE/virustotal"
