@@ -12,7 +12,7 @@ _English: Ferrum runs World of Tanks and World of Warships (Lesta) on Apple Sili
 [**Скачать**](https://mavox-labs.com/ferrum/ru/) · [Что нового](https://mavox-labs.com/ferrum/ru/news) · [VK](https://vk.ru/ferrum_app) · [Telegram](https://t.me/ferrum_app) · [Проверка на VirusTotal](https://mavox-labs.com/ferrum/virustotal)
 
 <p align="center">
-  <img src="img/main-screen.png" width="300" alt="Главный экран Ferrum: кнопка «Играть», срок подписки и язык интерфейса">
+  <img src="img/main-screen.png" width="300" alt="Главный экран Ferrum: кнопка запуска игры, срок подписки, статистика, моды и пинг по Wi-Fi">
   <img src="img/stats-screen.png" width="300" alt="Экран статистики Ferrum: бои, процент побед и средний урон по танкам и кораблям">
 </p>
 
